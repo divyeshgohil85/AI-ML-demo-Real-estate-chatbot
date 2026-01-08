@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>🏡 AI Real Estate Chatbot</title>
+
+    <!-- Google Fonts - Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+    <!-- Main Styles -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+
+    <!-- Markdown Parser -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+<body>
+    <div class="layout">
+        <!-- Sidebar Overlay for Mobile -->
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+        
+        <!-- ========================= 💬 Sidebar ========================== -->
+        <div class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h3>💬 Chats</h3>
+                <button class="sidebar-toggle" id="sidebarToggle">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <button id="newChatBtn">
+                <i class="fas fa-plus"></i> New chat
+            </button>
+            <ul id="chatList">
+                <!-- Chat history will be populated here -->
+            </ul>
+        </div>
+
+        <!-- ========================= 🏡 Main Chat Area ========================== -->
+        <div class="main-container">
+            <!-- Chat Header -->
+            <div class="chat-header">
+                <button class="mobile-menu-toggle" id="mobileMenuToggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <h2>AI Real Estate Assistant</h2>
+            </div>
+
+            <!-- 🕷️ Crawl Section -->
+            <div class="setup-box">
+                <input id="urlInput" type="text" placeholder="🌐 Enter website URL" />
+                <input id="pageLimit" type="number" min="1" max="100" value="20" placeholder="Pages" />
+                <button id="crawlBtn">
+                    <i class="fas fa-spider"></i> Crawl & Build
+                </button>
+                <p id="crawlStatus"></p>
+            </div>
+
+            <!-- 💬 Chat Section -->
+            <div class="chat-container">
+                <div id="chatMessages" class="chat-messages">
+                    <!-- Messages will be added here by JavaScript -->
+                </div>
+
+                <!-- Chat Input Area -->
+                <div class="chat-input-container">
+                    <div class="chat-input">
+                        <textarea 
+                            id="userInput" 
+                            placeholder="Ask about properties..." 
+                            rows="1"
+                            spellcheck="false"
+                        ></textarea>
+                        <div class="chat-input-actions">
+                            <button id="sendBtn" class="send-button" disabled>
+                                <i class="fas fa-paper-plane"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="typing-indicator" id="typingIndicator" style="display: none;">
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================= 📜 JS Script ========================== -->
+    <script src="{{ url_for('static', filename='js/notifications.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/chat.js') }}"></script>
+    
+    <script>
+        // Mobile Menu Toggle
+        const mobileMenuToggle = document.getElementById('mobileMenuToggle');
+        const sidebarToggle = document.getElementById('sidebarToggle');
+        const sidebar = document.getElementById('sidebar');
+        const sidebarOverlay = document.getElementById('sidebarOverlay');
+        
+        function openSidebar() {
+            sidebar.classList.add('sidebar-visible');
+            sidebar.classList.remove('sidebar-hidden');
+            sidebarOverlay.classList.add('active');
+            document.body.style.overflow = 'hidden'; // Prevent background scroll
+        }
+        
+        function closeSidebar() {
+            sidebar.classList.remove('sidebar-visible');
+            sidebar.classList.add('sidebar-hidden');
+            sidebarOverlay.classList.remove('active');
+            document.body.style.overflow = ''; // Restore scroll
+        }
+        
+        if (mobileMenuToggle) {
+            mobileMenuToggle.addEventListener('click', openSidebar);
+        }
+        
+        if (sidebarToggle) {
+            sidebarToggle.addEventListener('click', closeSidebar);
+        }
+        
+        if (sidebarOverlay) {
+            sidebarOverlay.addEventListener('click', closeSidebar);
+        }
+        
+        // Close sidebar when clicking on a chat item (mobile)
+        const chatListItems = document.querySelectorAll('#chatList li');
+        chatListItems.forEach(item => {
+            item.addEventListener('click', () => {
+                if (window.innerWidth <= 767) {
+                    closeSidebar();
+                }
+            });
+        });
+        
+        // Handle window resize
+        window.addEventListener('resize', () => {
+            if (window.innerWidth > 767) {
+                // Reset sidebar state on desktop
+                sidebar.classList.remove('sidebar-visible', 'sidebar-hidden');
+                sidebarOverlay.classList.remove('active');
+                document.body.style.overflow = '';
+            }
+        });
+        
+        // Auto-resize textarea
+        const textarea = document.getElementById('userInput');
+        const sendButton = document.getElementById('sendBtn');
+        
+        function adjustTextareaHeight() {
+            textarea.style.height = 'auto';
+            textarea.style.height = (textarea.scrollHeight) + 'px';
+            
+            // Toggle send button state
+            sendButton.disabled = textarea.value.trim() === '';
+        }
+        
+        textarea.addEventListener('input', adjustTextareaHeight);
+        
+        // Initial adjustment
+        adjustTextareaHeight();
+        
+        // Handle Enter key to send message (Shift+Enter for new line)
+        textarea.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                if (!sendButton.disabled) {
+                    sendButton.click();
+                }
+            }
+        });
+    </script>
+</body>
+</html>
